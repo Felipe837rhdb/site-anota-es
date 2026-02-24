@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anotações</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f3f5;
+    text-align: center;
+    padding: 20px;
+}
+
+h1 {
+    color: #333;
+}
+
+input {
+    width: 60%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 10px 15px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    margin: 5px;
+    background: #5865F2;
+    color: white;
+}
+
+.nota {
+    background: white;
+    margin: 10px auto;
+    padding: 15px;
+    width: 70%;
+    border-radius: 10px;
+    box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+    position: relative;
+}
+
+.deletar {
+    background: red;
+    position: absolute;
+    right: 10px;
+    top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📝 Minhas Anotações</h1>
+<p>⚠️ Ao salvar, sua anotação será enviada para o Discord.</p>
+
+<input type="text" id="textoNota" placeholder="Digite sua anotação...">
+<button onclick="salvarNota()">Salvar</button>
+
+<div id="listaNotas"></div>
+
+<script>
+
+const webhook = "https://discord.com/api/webhooks/1475900565161644043/hK1VIdnVQ8dZMwXo1GC-3FcQZ8jgOPO7cTDKtZGEp1Uc-wXP5XRodt6uuHiJWrFRiJX7";
+
+let notas = JSON.parse(localStorage.getItem("notas")) || [];
+
+function salvarLocal() {
+    localStorage.setItem("notas", JSON.stringify(notas));
+}
+
+function enviarWebhook(texto) {
+    fetch(webhook, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            content: "📝 Nova anotação:\n" + texto
+        })
+    }).catch(err => console.log("Erro ao enviar webhook"));
+}
+
+function salvarNota() {
+    const input = document.getElementById("textoNota");
+    const texto = input.value.trim();
+
+    if (texto === "") return alert("Digite algo!");
+
+    notas.push(texto);
+    salvarLocal();
+    enviarWebhook(texto);
+
+    input.value = "";
+    mostrarNotas();
+}
+
+function deletarNota(index) {
+    notas.splice(index, 1);
+    salvarLocal();
+    mostrarNotas();
+}
+
+function mostrarNotas() {
+    const lista = document.getElementById("listaNotas");
+    lista.innerHTML = "";
+
+    notas.forEach((nota, index) => {
+        lista.innerHTML += `
+            <div class="nota">
+                ${nota}
+                <button class="deletar" onclick="deletarNota(${index})">X</button>
+            </div>
+        `;
+    });
+}
+
+mostrarNotas();
+
+</script>
+
+</body>
+</html>
